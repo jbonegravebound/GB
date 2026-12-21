@@ -2,7 +2,7 @@
    offline. Pages are network-first so a new build always wins when online;
    built assets (hashed names) and icons are cache-first. The save is in
    localStorage and is never touched here. */
-const CACHE = "gravebound-v2";
+const CACHE = "gravebound-v3";
 const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
@@ -25,7 +25,9 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      // no-cache: always ask the server (GitHub Pages lets browsers keep a
+      // page 10 minutes), so a new build shows up on the very next reload.
+      fetch(request.url, { cache: "no-cache", credentials: "same-origin" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put("./", copy));
